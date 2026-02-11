@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모그링 마을 여행자 테스트</title>
+    <style>
+        /* 공방 감성을 담은 전체 디자인 */
+        :root { --main-blue: #5a8fb2; --sub-blue: #add8e6; --accent-orange: #ff8c00; --bg-color: #f9ffff; }
+        body { margin: 0; padding: 0; background-color: #eef7f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Nanum Gothic', sans-serif; }
+        #mogling-app { max-width: 450px; width: 90%; background: var(--bg-color); border: 2px dashed var(--sub-blue); border-radius: 30px; padding: 30px; box-sizing: border-box; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 버튼 스타일 */
+        button { width: 100%; padding: 18px; margin: 10px 0; border: 1px solid var(--sub-blue); border-radius: 15px; background: white; font-size: 1rem; cursor: pointer; transition: 0.3s; color: #444; }
+        button:hover { background: #e0f7fa; transform: translateY(-2px); border-color: var(--main-blue); }
+        .btn-start { background: var(--main-blue); color: white; font-weight: bold; border: none; }
+
+        /* 퀘스트 박스 */
+        .quest-box { background: #fff9e6; padding: 20px; border-radius: 15px; margin-top: 20px; text-align: left; border-left: 6px solid #ffcc00; }
+        .quest-title { font-weight: bold; color: #d4a017; display: block; margin-bottom: 5px; }
+        
+        /* 이미지/로고 영역 */
+        .logo-area { margin-bottom: 20px; }
+        .logo-area img { max-width: 120px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+<div id="mogling-app">
+    <div id="screen-intro" class="screen active">
+        <div class="logo-area">
+            <h2 style="color:var(--main-blue); margin:0;">🌊 모그링 마을</h2>
+            <p style="font-size:0.9rem; color:#888;">속초 바다를 담은 공방</p>
+        </div>
+        <h3>여행자 테스트</h3>
+        <p>나와 꼭 닮은 모루 인형 친구를 찾고<br>특별한 퀘스트를 완료해보세요!</p>
+        <button class="btn-start" onclick="showScreen('screen-q1')">탐험 시작하기</button>
+    </div>
+
+    <div id="screen-q1" class="screen">
+        <p style="font-weight:bold; color:var(--main-blue);">Q1. 바다를 대하는 나의 자세는?</p>
+        <button onclick="select('I', 'screen-q2')">혼자 조용히 바다 멍 때리기가 좋아 (I)</button>
+        <button onclick="select('E', 'screen-q2')">친구들과 사진 찍고 노는 게 좋아 (E)</button>
+    </div>
+
+    <div id="screen-q2" class="screen">
+        <p style="font-weight:bold; color:var(--main-blue);">Q2. 인형을 볼 때 나는?</p>
+        <button onclick="select('S', 'screen-q3')">보들보들한 이 촉감이 너무 좋아 (S)</button>
+        <button onclick="select('N', 'screen-q3')">밤에 인형이 살아 움직이면 어쩌지? (N)</button>
+    </div>
+
+    <div id="screen-q3" class="screen">
+        <p style="font-weight:bold; color:var(--main-blue);">Q3. 인형을 고르는 기준은?</p>
+        <button onclick="select('T', 'screen-q4')">코나 눈이 튼튼하게 잘 달렸나? (T)</button>
+        <button onclick="select('F', 'screen-q4')">표정이 나를 위로해주는 것 같아 (F)</button>
+    </div>
+
+    <div id="screen-q4" class="screen">
+        <p style="font-weight:bold; color:var(--main-blue);">Q4. 오늘 공방 방문은?</p>
+        <button onclick="select('J', 'screen-result')">계획해서 왔지 (J)</button>
+        <button onclick="select('P', 'screen-result')">이끌리듯 들어왔어 (P)</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <p>당신과 꼭 닮은 친구는...</p>
+        <h2 id="res-name" style="color:var(--accent-orange); margin:10px 0;"></h2>
+        <p id="res-desc" style="font-size:0.95rem; color:#666;"></p>
+        
+        <div class="quest-box">
+            <span class="quest-title">🚩 명예 주민 퀘스트</span>
+            <span id="res-quest"></span>
+        </div>
+        
+        <p style="font-size:0.8rem; color:#999; margin-top:20px;">
+            * 정답을 맞히고 사장님께 말씀해주시면<br><strong>명예 주민 20% 할인권</strong>을 드려요!
+        </p>
+        <button onclick="location.reload()" style="font-size:0.8rem; width:auto; padding:10px 20px;">다시 하기</button>
+    </div>
+</div>
+
+<script>
+    let mbti = "";
+    const results = {
+        "INTJ": { name: "로건 (Logan)", desc: "밤색 후드티를 입은 전략가 곰", quest: "로건의 '비밀 설계도' 속 동그란 건물이 몇 개인지 맞춰보세요!" },
+        "INFP": { name: "루시아 (Lucia)", desc: "노란 체크 원피스를 입은 감성 토끼", quest: "루시아의 시집과 어울리는 '디저트 메모지'를 굿즈 코너에서 찾아보세요!" },
+        "ENFP": { name: "조이 (Joy)", desc: "무지개 니트를 입은 비타민 토끼", quest: "바다거북섬에 파티를 열 디저트 굿즈가 총 몇 종류인지 확인해보세요!" },
+        "ISTP": { name: "필립 (Philip)", desc: "데님 작업복을 입은 장인 곰", quest: "필립이 방금 고친 '미니 기타'의 줄이 몇 개인지 세어보세요!" },
+        "INFJ": { name: "도윤 (해준)", desc: "가디건을 입은 상담가 곰", quest: "도윤이가 읽고 있는 '미니 책'의 제목을 맞춰보세요!" },
+        "INTP": { name: "지후 (Noah)", desc: "돋보기를 든 호기심 토끼", quest: "지후의 발치에 떨어진 '아주 작은 보석'의 색깔을 맞춰보세요!" },
+        "ENTJ": { name: "승범 (재혁)", desc: "넥타이를 맨 리더 곰", quest: "승범이가 들고 있는 지휘봉은 어떤 색깔일까요?" },
+        "ENTP": { name: "태오 (Joker)", desc: "개구쟁이 발명가 토끼", quest: "태오 등 뒤 그림판에 그려진 그림이 무엇인지 맞춰보세요!" },
+        "ENFJ": { name: "건우 (한결)", desc: "응원단장 베이지 곰", quest: "건우의 메가폰이 향해 있는 곳엔 누가 있을까요?" },
+        "ISTJ": { name: "진수 (Steven)", desc: "회중시계를 든 정직한 곰", quest: "진수의 시계 바늘이 가리키는 숫자를 확인해보세요!" },
+        "ISFJ": { name: "유리 (단비)", desc: "앞치마를 두른 다정한 토끼", quest: "유리의 바구니 속 '가장 큰 디저트'는 무엇일까요?" },
+        "ESTJ": { name: "현준 (병철)", desc: "출석부를 든 살림꾼 곰", quest: "현준이의 출석부에 마지막으로 적힌 이름은?" },
+        "ESFJ": { name: "소희 (Bella)", desc: "카메라를 든 기록 요정 토끼", quest: "소희의 카메라 렌즈가 향하고 있는 곳은 어디일까요?" },
+        "ISFP": { name: "예지 (다인)", desc: "붓을 든 낭만 화가 토끼", quest: "예지가 붓 끝에 묻힌 물감은 바다의 어떤 색일까요?" },
+        "ESTP": { name: "강민 (Rex)", desc: "서핑보드를 든 모험가 곰", quest: "강민이의 서핑보드 옆면 무늬는 어떤 모양인가요?" },
+        "ESFP": { name: "하니 (Sunny)", desc: "마이크를 든 슈퍼스타 토끼", quest: "하니가 들고 있는 마이크의 머리 부분은 무슨 색일까요?" }
+    };
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function select(val, nextScreen) {
+        mbti += val;
+        if (nextScreen === 'screen-result') {
+            const res = results[mbti] || results["INFP"];
+            document.getElementById('res-name').innerText = res.name + " [" + mbti + "]";
+            document.getElementById('res-desc').innerText = res.desc;
+            document.getElementById('res-quest').innerText = res.quest;
+        }
+        showScreen(nextScreen);
+    }
+</script>
+
+</body>
+</html>
